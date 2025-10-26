@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">My Application</string>
+    <string name="lock_screen">Lock Screen</string>
+</resources>
