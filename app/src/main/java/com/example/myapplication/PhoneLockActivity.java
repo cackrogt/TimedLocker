@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -51,6 +52,11 @@ public class PhoneLockActivity extends AppCompatActivity {
                         1001 // any unique request code
                 );
             }
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getApplication().getPackageName()));
+            startActivity(intent);
         }
         setUpUI();
     }

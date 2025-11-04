@@ -1,5 +1,7 @@
 package com.example.myapplication.services;
 
+import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -10,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.PixelFormat;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.CountDownTimer;
@@ -17,6 +20,9 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
@@ -60,16 +66,33 @@ public class TimerService extends Service{
 //                Intent lockIntent = new Intent(context, RepetitiveLockerActivity.class);
 //                lockIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
 //                        | Intent.FLAG_ACTIVITY_CLEAR_TOP
-//                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
-//                        | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-//                        | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+//                        | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
 //
 //// Optional: delay a few ms to ensure unlock animation finishes
 //                new Handler(Looper.getMainLooper()).postDelayed(() -> {
-//                    Log.i("TinSelnLooperTimerService", " We try to start the activity");
-//                    context.startActivity(lockIntent);
+//                    try {
+//                        Log.i("TinSelnLooperTimerService", " We try to start the activity");
+//                        context.startActivity(lockIntent);
+//                    }
+//                    catch(Exception e) {
+//                        Log.i("TinSelnLooperTimerService", " E when we try to start: " + e.getMessage());
+//                    }
 //                }, 1000);
-                mDPM.lockNow();
+                Log.i("TinSelnLooperTimerService", " We try to start the wmoverlay");
+                WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(
+                        MATCH_PARENT, MATCH_PARENT,
+                        Build.VERSION.SDK_INT >= 26 ?
+                                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY :
+                                WindowManager.LayoutParams.TYPE_PHONE,
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
+                                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL |
+                                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                        PixelFormat.TRANSLUCENT);
+
+                View overlay = LayoutInflater.from(context).inflate(R.layout.activity_overlay, null);
+                wm.addView(overlay, p);
+                //mDPM.lockNow();
             }
         }
     };
