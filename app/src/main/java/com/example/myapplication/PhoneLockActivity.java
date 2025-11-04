@@ -14,6 +14,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -35,12 +36,12 @@ public class PhoneLockActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        Log.i("PhoneLockActivity", "we start scheduling 0");
+        //Log.i("TinSelnAnkitPhoneLockActivity", "we start scheduling 0");
         super.onCreate(savedInstanceState);
         TimerService.stopRunning(this);
 
-        setContentView(R.layout.activity_main);
         dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        TimerService.mDPM = dpm;
         compName = new ComponentName(this, AdminReceiver.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 13+
             if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -51,11 +52,15 @@ public class PhoneLockActivity extends AppCompatActivity {
                 );
             }
         }
+        setUpUI();
+    }
 
+    private void setUpUI() {
+        setContentView(R.layout.activity_main);
         handleBasicLockButtons();
         handleMusicToggleButton();
         handleDelayedLockButton();
-
+        updateTimerValues();
     }
 
     private void handleBasicLockButtons() {
@@ -111,20 +116,34 @@ public class PhoneLockActivity extends AppCompatActivity {
     }
     @Override
     protected void onResume() {
-        Log.i("PhoneLockActivity", "we start scheduling -1");
+        //Log.i("TinSelnAnkitPhoneLockActivity", "we start scheduling -1");
         super.onResume();
+        setUpUI();
     }
 
+    private void updateTimerValues() {
+        long ms = DelayedTimerService.setTimerDuration;
+        long mins = ms / 60000;
+        long secs = (ms % 60000) / 1000;
+
+        TextView view = findViewById(R.id.lockAfterText);
+        view.setText(mins + " mins " + secs + " secs");
+
+        long ms2 = TimerService.setTimerDuration;
+        long mins2 = ms2 / 60000;
+        long secs2 = (ms2 % 60000) / 1000;
+
+        TextView view2 = findViewById(R.id.lockForText);
+        view2.setText(mins2 + " mins " + secs2 + " secs");
+    }
     @RequiresPermission(Manifest.permission.SCHEDULE_EXACT_ALARM)
     private void scheduleLockAfterDelay(long delayMillis) {
-        Log.i("PhoneLockActivity", "we start scheduling " + delayMillis);
         Intent intent = new Intent(this, DelayedLockReceiver.class);
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 this, 0, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
-        Log.i("PhoneLockActivity", "we start scheduling 2");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) { // Android 12+
             if (!alarmManager.canScheduleExactAlarms()) {
@@ -133,17 +152,17 @@ public class PhoneLockActivity extends AppCompatActivity {
                 return; // wait until user grants it
             }
             else {
-                Log.i("PhoneLockActivity", "we start scheduling 9");
+                //Log.i("TinSelnAnkitPhoneLockActivity", "we start scheduling 9");
             }
         }
-        Log.i("PhoneLockActivity", "we start scheduling 3");
+        //Log.i("TinSelnAnkitPhoneLockActivity", "we start scheduling 3");
 
         alarmManager.setExactAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
                 System.currentTimeMillis() + delayMillis,
                 pendingIntent
         );
-        Log.i("PhoneLockActivity", "we start scheduling 4");
+        //Log.i("TinSelnAnkitPhoneLockActivity", "we start scheduling 4");
     }
 
     @Override
@@ -153,7 +172,7 @@ public class PhoneLockActivity extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 1001) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Log.i("PhoneLockActivity", "Notification permission granted");
+                Log.i("TinSelnAnkitPhoneLockActivity", "Notification permission granted");
             } else {
                 Toast.makeText(this,
                         "Notifications disabled — timer service may not show alerts.",

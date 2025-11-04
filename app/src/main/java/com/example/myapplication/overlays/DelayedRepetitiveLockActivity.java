@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,7 +20,8 @@ public class DelayedRepetitiveLockActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         TimerService.stopRunning(this);
-        setContentView(R.layout.activity_main);
+        Log.i("TinSelnDelayedRepetitiveLockActivity", "this gets called");
+        //setContentView(R.layout.activity_main);
 
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName compName = new ComponentName(this, AdminReceiver.class);
@@ -36,6 +38,7 @@ public class DelayedRepetitiveLockActivity extends AppCompatActivity {
 
     @Override
     protected  void onDestroy() {
+        Log.i("TinSelnDelayedRepetitiveLockActivity", "we get the onDestroy for Rep");
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName compName = new ComponentName(this, AdminReceiver.class);
         if (TimerService.isRunning(getApplicationContext())) {
@@ -50,12 +53,20 @@ public class DelayedRepetitiveLockActivity extends AppCompatActivity {
         }
         else {
             TimerService.mIsOverlayActive = false;
+            super.onDestroy();
         }
-        super.onDestroy();
+
     }
 
     @Override
     protected void onResume() {
+
+        super.onResume();
+        if (getIntent() != null && getIntent().getBooleanExtra("from_notification_preview", false)) {
+            return;
+        }
+
+        Log.i("TinSelnDelayedRepetitiveLockActivity", "we get the onResume for Rep");
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName compName = new ComponentName(this, AdminReceiver.class);
         if (TimerService.isRunning(getApplicationContext())) {
@@ -68,11 +79,15 @@ public class DelayedRepetitiveLockActivity extends AppCompatActivity {
             }
 
         }
-        super.onResume();
     }
 
     @Override
     protected void onRestart() {
+        super.onRestart();
+        if (getIntent() != null && getIntent().getBooleanExtra("from_notification_preview", false)) {
+            return;
+        }
+        Log.i("TinSelnDelayedRepetitiveLockActivity", "we get the onRestart for Rep");
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName compName = new ComponentName(this, AdminReceiver.class);
         if (TimerService.isRunning(getApplicationContext())) {
@@ -85,7 +100,6 @@ public class DelayedRepetitiveLockActivity extends AppCompatActivity {
             }
 
         }
-        super.onRestart();
     }
 
     @Override

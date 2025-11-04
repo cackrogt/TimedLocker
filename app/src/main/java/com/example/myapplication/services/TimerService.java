@@ -4,6 +4,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -12,20 +13,23 @@ import android.content.SharedPreferences;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.CountDownTimer;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
 
-import com.example.myapplication.PhoneLockActivity;
 import com.example.myapplication.R;
-import com.example.myapplication.overlays.LockOverlayActivity;
 import com.example.myapplication.overlays.RepetitiveLockerActivity;
 
 
 public class TimerService extends Service{
 
     private CountDownTimer mTimer;
+
+    public static DevicePolicyManager mDPM;
     private MediaPlayer mTickPlayer, mRingPlayer;
     private static boolean mIsTimerRunning;
     public static boolean mIsOverlayActive;
@@ -35,40 +39,38 @@ public class TimerService extends Service{
     public static long setTimerDuration = 15*60*1000;
     public static long setTimerToStartActivity = 15*60*1000;
 
+    private static final String CHANNEL_ID = "focus_lock_service_channel";
+
     private final BroadcastReceiver screenReceiverRepetitiveLock = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             String action = intent.getAction();
-            Log.i("TimerService", "Received broadcast: " + action);
+            Log.i("TinSelnAnkitTimerService", "Received broadcast: " + action);
 
             if (!isRunning(context)) return;
+            Log.i("TinSelnAnkitTimerService", "Running Context Present: " + action);
+            if (Intent.ACTION_USER_PRESENT.equals(action)) {
+                Log.i("TinSelnAnkitTimerService", "user action Match: " + action);
+                // Intent serviceIntent = new Intent(context, FocusLockForegroundService.class);
+                // context.startForegroundService(serviceIntent);
+//                Intent serviceIntent = new Intent(context, RepetitiveLockerActivity.class);
+//                serviceIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+//                context.startActivity(serviceIntent);
 
-            if (Intent.ACTION_USER_PRESENT.equals(action)/* || Intent.ACTION_SCREEN_ON.equals(action)*/) {
-//                if (!mIsOverlayActive) {
-//                    Log.i("TimerService", "Re-launching focus lock overlay after unlock...");
-//                    Intent overlay = new Intent(context, RepetitiveLockerActivity.class);
-//                    overlay.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-//                            | Intent.FLAG_ACTIVITY_CLEAR_TASK
-//                            | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-//                    startActivity(overlay);
-//                    mIsOverlayActive = true;
-                    Intent serviceIntent = new Intent(context, FocusLockForegroundService.class);
-                    context.startForegroundService(serviceIntent);
-//                }
+//                Intent lockIntent = new Intent(context, RepetitiveLockerActivity.class);
+//                lockIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+//                        | Intent.FLAG_ACTIVITY_CLEAR_TOP
+//                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+//                        | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+//                        | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+//
+//// Optional: delay a few ms to ensure unlock animation finishes
+//                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+//                    Log.i("TinSelnLooperTimerService", " We try to start the activity");
+//                    context.startActivity(lockIntent);
+//                }, 1000);
+                mDPM.lockNow();
             }
-//            String action = intent.getAction();
-//            Log.i("TimerService", "Received broadcast: " + action);
-//
-//            if (Intent.ACTION_USER_PRESENT.equals(action) && isRunning(context)
-//                    && !mIsOverlayActive) {
-//
-//                Log.i("TimerService", "Launching overlay...");
-//                Intent overlay = new Intent(context, RepetitiveLockerActivity.class);
-//                overlay.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-//                        | Intent.FLAG_ACTIVITY_CLEAR_TASK
-//                        | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-//                startActivity(overlay);
-//            }
         }
     };
 
@@ -88,13 +90,27 @@ public class TimerService extends Service{
         filter.addAction(Intent.ACTION_SCREEN_OFF);
 
         registerReceiver(screenReceiverRepetitiveLock, filter);
+        createNotificationChannel();
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    CHANNEL_ID,
+                    "Focus Lock Service",
+                    NotificationManager.IMPORTANCE_LOW
+            );
+            channel.setDescription("Maintains focus lock active in background");
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            manager.createNotificationChannel(channel);
+        }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         mAppContext = getApplicationContext();
         if(intent!=null && "STOP_TIMER".equals(intent.getAction())) {
-            Log.i("TimerService", "we do get stop timer");
+            Log.i("TinSelnAnkitTimerService", "we do get stop timer");
             stopEverything();
             return START_NOT_STICKY;
         }
@@ -113,6 +129,9 @@ public class TimerService extends Service{
             Notification notification = new Notification.Builder(this, channelId)
                     .setContentTitle("Focus mode active")
                     .setContentText("22 minutes remaining")
+                    .setSmallIcon(R.drawable.bell)
+                    .setOngoing(true)
+                    .setPriority(Notification.PRIORITY_LOW)
                     //.setSmallIcon(R.drawable.ic_timer) // put your icon here
                     .build();
             startForeground(1, notification);
@@ -128,6 +147,7 @@ public class TimerService extends Service{
                     mIsTimerRunning = false;
                     getSharedPreferences("AppPrefs", MODE_PRIVATE).edit().putBoolean("TIMER_RUNNING", false).apply();
                     playRing();
+                    unregisterReceiver(screenReceiverRepetitiveLock);
                     stopSelf();
                 }
             }.start();
@@ -139,6 +159,8 @@ public class TimerService extends Service{
                 public void onFinish() {
                     mIsTimerRunning = false;
                     getSharedPreferences("AppPrefs", MODE_PRIVATE).edit().putBoolean("TIMER_RUNNING", false).apply();
+                    unregisterReceiver(screenReceiverRepetitiveLock);
+                    stopSelf();
                 }
 
                 @Override

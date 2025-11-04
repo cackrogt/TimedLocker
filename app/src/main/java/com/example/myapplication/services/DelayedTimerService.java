@@ -37,12 +37,12 @@ public class DelayedTimerService extends Service{
         @Override
         public void onReceive(Context context, Intent intent) {
             String action = intent.getAction();
-            Log.i("TimerService", "Received broadcast: " + action);
+            Log.i("TinSelnAnkitDelayedTimerService", "Received broadcast: " + action);
 
             if (Intent.ACTION_USER_PRESENT.equals(action) && isRunning(context)
                     && !mIsOverlayActive) {
 
-                Log.i("TimerService", "Launching overlay...");
+                Log.i("TinSelnAnkitDelayedTimerService", "Launching overlay...");
                 Intent overlay = new Intent(context, RepetitiveLockerActivity.class);
                 overlay.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                         | Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -55,7 +55,7 @@ public class DelayedTimerService extends Service{
     public static void stopRunning(Context context) {
         mIsTimerRunning = false;
         context.getSharedPreferences("AppPrefs", MODE_PRIVATE)
-                .edit().putBoolean("TIMER_RUNNING", false).apply();
+                .edit().putBoolean("DELAYED_TIMER_RUNNING", false).apply();
     }
 
     @Override
@@ -74,7 +74,7 @@ public class DelayedTimerService extends Service{
     public int onStartCommand(Intent intent, int flags, int startId) {
         mAppContext = getApplicationContext();
         if(intent!=null && "STOP_TIMER".equals(intent.getAction())) {
-            Log.i("TimerService", "we do get stop timer");
+            Log.i("TinSelnAnkitDelayedTimerService", "we do get stop timer");
             stopEverything();
             return START_NOT_STICKY;
         }
@@ -106,8 +106,9 @@ public class DelayedTimerService extends Service{
                 @Override
                 public void onFinish() {
                     mIsTimerRunning = false;
-                    getSharedPreferences("AppPrefs", MODE_PRIVATE).edit().putBoolean("TIMER_RUNNING", false).apply();
+                    getSharedPreferences("AppPrefs", MODE_PRIVATE).edit().putBoolean("DELAYED_TIMER_RUNNING", false).apply();
                     playRing();
+                    //unregisterReceiver(screenReceiverRepetitiveLock);
                     stopSelf();
                 }
             }.start();
@@ -118,7 +119,10 @@ public class DelayedTimerService extends Service{
                 @Override
                 public void onFinish() {
                     mIsTimerRunning = false;
-                    getSharedPreferences("AppPrefs", MODE_PRIVATE).edit().putBoolean("TIMER_RUNNING", false).apply();
+                    getSharedPreferences("AppPrefs", MODE_PRIVATE).edit().putBoolean("DELAYED_TIMER_RUNNING", false).apply();
+                    //unregisterReceiver(screenReceiverRepetitiveLock);
+                    //stopForeground(true);
+                    stopSelf();
                 }
 
                 @Override
@@ -128,7 +132,7 @@ public class DelayedTimerService extends Service{
             }.start();
         }
         mIsTimerRunning = true;
-        getSharedPreferences("AppPrefs", MODE_PRIVATE).edit().putBoolean("TIMER_RUNNING", true).apply();
+        getSharedPreferences("AppPrefs", MODE_PRIVATE).edit().putBoolean("DELAYED_TIMER_RUNNING", true).apply();
         return START_STICKY;
     }
 
@@ -150,14 +154,14 @@ public class DelayedTimerService extends Service{
     public static boolean isRunning(Context context) {
         if (mIsTimerRunning) return true;
         SharedPreferences prefs = context.getSharedPreferences("AppPrefs", MODE_PRIVATE);
-        return prefs.getBoolean("TIMER_RUNNING", false);
+        return prefs.getBoolean("DELAYED_TIMER_RUNNING", false);
     }
 
     @Override
     public void onDestroy() {
         mIsTimerRunning = false;
         getSharedPreferences(
-                "AppPrefs", MODE_PRIVATE).edit().putBoolean("TIMER_RUNNING", false).apply();
+                "AppPrefs", MODE_PRIVATE).edit().putBoolean("DELAYED_TIMER_RUNNING", false).apply();
         super.onDestroy();
     }
 
@@ -190,7 +194,7 @@ public class DelayedTimerService extends Service{
         mIsTimerRunning = false;
         getSharedPreferences("AppPrefs", MODE_PRIVATE)
                 .edit()
-                .putBoolean("TIMER_RUNNING", false)
+                .putBoolean("DELAYED_TIMER_RUNNING", false)
                 .apply();
 
         // Stop the foreground service

@@ -22,9 +22,10 @@ public class DelayedLockReceiver extends BroadcastReceiver {
     private static final String CHANNEL_ID = "delayed_lock_channel";
     @Override
     public void onReceive(Context context, Intent intent) {
-        Log.i("DelayedLockReceiver", "Alarm fired — showing full-screen lock activity");
+        Log.i("TinSelnAnkitDelayedLockReceiver", "Alarm fired — showing full-screen lock activity");
 
         Intent fullScreenIntent = new Intent(context, DelayedRepetitiveLockActivity.class);
+        fullScreenIntent.putExtra("from_notification_preview", true);
         fullScreenIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
         PendingIntent fullScreenPendingIntent = PendingIntent.getActivity(
@@ -48,7 +49,7 @@ public class DelayedLockReceiver extends BroadcastReceiver {
                 .setSmallIcon(R.drawable.bell)
                 .setContentTitle("Focus Lock Starting")
                 .setContentText("Locking the screen now for focus mode.")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setFullScreenIntent(fullScreenPendingIntent, true)
                 .setAutoCancel(true)

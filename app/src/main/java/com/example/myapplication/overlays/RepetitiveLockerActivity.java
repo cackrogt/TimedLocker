@@ -16,9 +16,9 @@ import com.example.myapplication.services.TimerService;
 
 public class RepetitiveLockerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
-        Log.i("RepetitiveLockerActivity", "we get the onCreate for Rep");
+        Log.i("TinSelnAnkitRepetitiveLockerActivity", "we get the onCreate for Rep");
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        //setContentView(R.layout.activity_main);
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName compName = new ComponentName(this, AdminReceiver.class);
         if (TimerService.isRunning(getApplicationContext())) {
@@ -36,7 +36,7 @@ public class RepetitiveLockerActivity extends AppCompatActivity {
     }
     @Override
     protected  void onDestroy() {
-        Log.i("RepetitiveLockerActivity", "we get the onDestroy for Rep");
+        Log.i("TinSelnAnkitRepetitiveLockerActivity", "we get the onDestroy for Rep");
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName compName = new ComponentName(this, AdminReceiver.class);
         if (TimerService.isRunning(getApplicationContext())) {
@@ -51,13 +51,13 @@ public class RepetitiveLockerActivity extends AppCompatActivity {
         }
         else {
             TimerService.mIsOverlayActive = false;
+            super.onDestroy();
         }
-        super.onDestroy();
     }
 
     @Override
     protected void onResume() {
-        Log.i("RepetitiveLockerActivity", "we get the onResume for Rep");
+        Log.i("TinSelnAnkitRepetitiveLockerActivity", "we get the onResume for Rep");
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName compName = new ComponentName(this, AdminReceiver.class);
         if (TimerService.isRunning(getApplicationContext())) {
@@ -75,7 +75,7 @@ public class RepetitiveLockerActivity extends AppCompatActivity {
 
     @Override
     protected void onRestart() {
-        Log.i("RepetitiveLockerActivity", "we get the onRestart for Rep");
+        Log.i("TinSelnAnkitRepetitiveLockerActivity", "we get the onRestart for Rep");
         DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName compName = new ComponentName(this, AdminReceiver.class);
         if (TimerService.isRunning(getApplicationContext())) {

@@ -3,6 +3,7 @@ package com.example.myapplication.overlays;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -26,8 +27,8 @@ public class SetTimerActivity extends AppCompatActivity {
         String minVal = minutes.getText().toString().trim();
         String secVal = seconds.getText().toString().trim();
 
-        long minValLong = minVal.isEmpty() ? 5 : Long.parseLong(minVal);
-        long secValLong = secVal.isEmpty() ? 0 : Long.parseLong(secVal);
+        long minValLong = minVal.isEmpty() ? 0 : Long.parseLong(minVal);
+        long secValLong = secVal.isEmpty() ? 15 : Long.parseLong(secVal);
 
         long time = (minValLong*60*1000) + (secValLong*1000);
         TimerService.setTimerDuration = time;
