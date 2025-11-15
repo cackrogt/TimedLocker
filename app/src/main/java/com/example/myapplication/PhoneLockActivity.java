@@ -29,6 +29,7 @@ import com.example.myapplication.receiver.AdminReceiver;
 import com.example.myapplication.receiver.DelayedLockReceiver;
 import com.example.myapplication.services.DelayedTimerService;
 import com.example.myapplication.services.TimerService;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 public class PhoneLockActivity extends AppCompatActivity {
 
@@ -67,6 +68,19 @@ public class PhoneLockActivity extends AppCompatActivity {
         handleMusicToggleButton();
         handleDelayedLockButton();
         updateTimerValues();
+        toggleBetweenLockVsOverlay();
+    }
+
+    private void toggleBetweenLockVsOverlay() {
+        MaterialSwitch ms = findViewById(R.id.lockOrOverlay);
+        ms.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                TimerService.mOverlayOrLock = 1;
+            }
+            else {
+                TimerService.mOverlayOrLock = 0;
+            }
+        });
     }
 
     private void handleBasicLockButtons() {
@@ -84,7 +98,7 @@ public class PhoneLockActivity extends AppCompatActivity {
             }
         });
 
-        Button launchTimerView = findViewById(R.id.launchSetTimerView);
+        TextView launchTimerView = findViewById(R.id.lockForText);
         launchTimerView.setOnClickListener((v)->{
             Intent setTimerActivity = new Intent(this, SetTimerActivity.class);
             startActivity(setTimerActivity);
@@ -114,7 +128,7 @@ public class PhoneLockActivity extends AppCompatActivity {
             }
         });
 
-        Button launchTimerView = findViewById(R.id.launchSetTimerView2);
+        TextView launchTimerView = findViewById(R.id.lockAfterText);
         launchTimerView.setOnClickListener((v)->{
             Intent setTimerActivity = new Intent(this, SetTimerForLater.class);
             startActivity(setTimerActivity);

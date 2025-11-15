@@ -16,30 +16,13 @@
         android:text="5 mins"
         android:textColor="@color/black"
         android:textSize="20sp"
-        app:layout_constraintBottom_toTopOf="@id/launchSetTimerView2"
+        app:layout_constraintBottom_toTopOf="@id/lock_button2"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.437"
+        app:layout_constraintVertical_bias="0.688"
         app:layout_constraintVertical_chainStyle="packed" />
-
-    <Button
-        android:id="@+id/launchSetTimerView2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="100dp"
-        android:padding="16dp"
-        android:text="Lock After? (Default 5)"
-        android:textColor="#FFFFFF"
-
-        android:textSize="12sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.317"></Button>
-
 
     <Button
         android:id="@+id/lock_button2"
@@ -55,23 +38,22 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.268"></Button>
+        app:layout_constraintVertical_bias="0.425"></Button>
 
     <TextView
         android:id="@+id/lockForText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="120dp"
         android:background="@drawable/lock_info_background"
         android:padding="8dp"
         android:text="5 min"
         android:textColor="@color/black"
         android:textSize="20sp"
-        app:layout_constraintBottom_toTopOf="@id/lock_button"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/lock_button2"
-        app:layout_constraintVertical_bias="0.753"
         app:layout_constraintVertical_chainStyle="packed" />
 
     <Button
@@ -88,24 +70,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.71"></Button>
-
-    <Button
-        android:id="@+id/launchSetTimerView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="100dp"
-        android:padding="16dp"
-        android:text="Set Timer (Default 5)"
-        android:textColor="#FFFFFF"
-
-        android:textSize="12sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.83"></Button>
+        app:layout_constraintVertical_bias="0.845"></Button>
 
     <ImageButton
         android:id="@+id/playTick"
@@ -118,5 +83,20 @@
         android:scaleType="centerInside"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"></ImageButton>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/lockOrOverlay"
+        android:layout_width="90dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="36dp"
+        android:padding="16dp"
+        android:scaleType="centerInside"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.099"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+    </com.google.android.material.materialswitch.MaterialSwitch>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

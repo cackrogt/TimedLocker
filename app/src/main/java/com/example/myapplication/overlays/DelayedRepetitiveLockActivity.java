@@ -34,72 +34,23 @@ public class DelayedRepetitiveLockActivity extends AppCompatActivity {
             intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName);
             startActivity(intent);
         }
+        finish();
     }
 
     @Override
     protected  void onDestroy() {
         Log.i("TinSelnDelayedRepetitiveLockActivity", "we get the onDestroy for Rep");
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName compName = new ComponentName(this, AdminReceiver.class);
-        if (TimerService.isRunning(getApplicationContext())) {
-            if (dpm.isAdminActive(compName)) {
-                dpm.lockNow();
-            } else {
-                Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName);
-                startActivity(intent);
-            }
-
-        }
-        else {
-            TimerService.mIsOverlayActive = false;
-            super.onDestroy();
-        }
-
+        super.onDestroy();
     }
 
     @Override
     protected void onResume() {
-
         super.onResume();
-        if (getIntent() != null && getIntent().getBooleanExtra("from_notification_preview", false)) {
-            return;
-        }
-
-        Log.i("TinSelnDelayedRepetitiveLockActivity", "we get the onResume for Rep");
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName compName = new ComponentName(this, AdminReceiver.class);
-        if (TimerService.isRunning(getApplicationContext())) {
-            if (dpm.isAdminActive(compName)) {
-                dpm.lockNow();
-            } else {
-                Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName);
-                startActivity(intent);
-            }
-
-        }
     }
 
     @Override
     protected void onRestart() {
         super.onRestart();
-        if (getIntent() != null && getIntent().getBooleanExtra("from_notification_preview", false)) {
-            return;
-        }
-        Log.i("TinSelnDelayedRepetitiveLockActivity", "we get the onRestart for Rep");
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName compName = new ComponentName(this, AdminReceiver.class);
-        if (TimerService.isRunning(getApplicationContext())) {
-            if (dpm.isAdminActive(compName)) {
-                dpm.lockNow();
-            } else {
-                Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName);
-                startActivity(intent);
-            }
-
-        }
     }
 
     @Override

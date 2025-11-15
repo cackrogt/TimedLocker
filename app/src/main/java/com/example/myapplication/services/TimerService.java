@@ -44,6 +44,7 @@ public class TimerService extends Service{
 
     public static long setTimerDuration = 15*60*1000;
     public static long setTimerToStartActivity = 15*60*1000;
+    public static int mOverlayOrLock = 0; // 0 -> lock, 1-> Overlay;
 
     private static final String CHANNEL_ID = "focus_lock_service_channel";
 
@@ -78,20 +79,25 @@ public class TimerService extends Service{
 //                        Log.i("TinSelnLooperTimerService", " E when we try to start: " + e.getMessage());
 //                    }
 //                }, 1000);
-                Log.i("TinSelnLooperTimerService", " We try to start the wmoverlay");
-                WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-                WindowManager.LayoutParams p = new WindowManager.LayoutParams(
-                        MATCH_PARENT, MATCH_PARENT,
-                        Build.VERSION.SDK_INT >= 26 ?
-                                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY :
-                                WindowManager.LayoutParams.TYPE_PHONE,
-                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
-                                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL |
-                                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                        PixelFormat.TRANSLUCENT);
+                if(mOverlayOrLock == 0) {
+                    mDPM.lockNow();
+                }
+                if(mOverlayOrLock == 1) {
+                    Log.i("TinSelnLooperTimerService", " We try to start the wmoverlay");
+                    WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+                    WindowManager.LayoutParams p = new WindowManager.LayoutParams(
+                            MATCH_PARENT, MATCH_PARENT,
+                            Build.VERSION.SDK_INT >= 26 ?
+                                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY :
+                                    WindowManager.LayoutParams.TYPE_PHONE,
+                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
+                                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL |
+                                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                            PixelFormat.TRANSLUCENT);
 
-                View overlay = LayoutInflater.from(context).inflate(R.layout.activity_overlay, null);
-                wm.addView(overlay, p);
+                    View overlay = LayoutInflater.from(context).inflate(R.layout.activity_overlay, null);
+                    wm.addView(overlay, p);
+                }
                 //mDPM.lockNow();
             }
         }

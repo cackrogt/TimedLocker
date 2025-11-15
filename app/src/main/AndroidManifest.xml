@@ -70,12 +70,6 @@
             android:exported="true"
             android:foregroundServiceType="mediaPlayback"
             />
-        <service
-            android:name=".services.FocusLockForegroundService"
-            android:enabled="true"
-            android:exported="true"
-            android:foregroundServiceType="mediaPlayback"
-            />
     </application>
 
 </manifest>

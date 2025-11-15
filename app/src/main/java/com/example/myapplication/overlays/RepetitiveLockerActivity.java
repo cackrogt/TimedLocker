@@ -37,57 +37,18 @@ public class RepetitiveLockerActivity extends AppCompatActivity {
     @Override
     protected  void onDestroy() {
         Log.i("TinSelnAnkitRepetitiveLockerActivity", "we get the onDestroy for Rep");
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName compName = new ComponentName(this, AdminReceiver.class);
-        if (TimerService.isRunning(getApplicationContext())) {
-            if (dpm.isAdminActive(compName)) {
-                dpm.lockNow();
-            } else {
-                Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName);
-                startActivity(intent);
-            }
-
-        }
-        else {
-            TimerService.mIsOverlayActive = false;
-            super.onDestroy();
-        }
+        super.onDestroy();
     }
 
     @Override
     protected void onResume() {
         Log.i("TinSelnAnkitRepetitiveLockerActivity", "we get the onResume for Rep");
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName compName = new ComponentName(this, AdminReceiver.class);
-        if (TimerService.isRunning(getApplicationContext())) {
-            if (dpm.isAdminActive(compName)) {
-                dpm.lockNow();
-            } else {
-                Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName);
-                startActivity(intent);
-            }
-
-        }
         super.onResume();
     }
 
     @Override
     protected void onRestart() {
         Log.i("TinSelnAnkitRepetitiveLockerActivity", "we get the onRestart for Rep");
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName compName = new ComponentName(this, AdminReceiver.class);
-        if (TimerService.isRunning(getApplicationContext())) {
-            if (dpm.isAdminActive(compName)) {
-                dpm.lockNow();
-            } else {
-                Intent intent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                intent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName);
-                startActivity(intent);
-            }
-
-        }
         super.onRestart();
     }
 
